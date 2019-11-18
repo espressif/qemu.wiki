@@ -56,9 +56,9 @@ if [ -z "$1" -o -z "$2" ]; then
 fi
 
 dd if=/dev/zero bs=1024 count=4096 of=${arg_flashimg}
-dd if=build/bootloader/bootloader.bin bs=1 seek=0x1000 of=${arg_flashimg} conv=notrunc
-dd if=build/partition_table/partition-table.bin bs=1 seek=0x8000 of=${arg_flashimg} conv=notrunc
-dd if=build/${arg_projname}.bin bs=1 seek=0x10000 of=${arg_flashimg} conv=notrunc
+dd if=build/bootloader/bootloader.bin bs=1 seek=$((0x1000)) of=${arg_flashimg} conv=notrunc
+dd if=build/partition_table/partition-table.bin bs=1 seek=$((0x8000)) of=${arg_flashimg} conv=notrunc
+dd if=build/${arg_projname}.bin bs=1 seek=$((0x10000)) of=${arg_flashimg} conv=notrunc
 ```
 
 Note: it is also possible to use `esptool.py` to "flash" the application into Qemu, but Qemu needs to be started with correct strapping mode. See below.
@@ -70,7 +70,6 @@ Note: it is also possible to use `esptool.py` to "flash" the application into Qe
 ```bash
 xtensa-softmmu/qemu-system-xtensa -nographic \
     -machine esp32 \
-    -kernel esp32_rom.elf \
     -drive file=flash_image.bin,if=mtd,format=raw
 ```
 
@@ -79,7 +78,6 @@ xtensa-softmmu/qemu-system-xtensa -nographic \
 ```bash
 xtensa-softmmu/qemu-system-xtensa -nographic -s -S \
     -machine esp32 \
-    -kernel esp32_rom.elf \
     -drive file=flash_image.bin,if=mtd,format=raw
 ```
 
@@ -148,7 +146,6 @@ dd if=/dev/zero bs=1 count=124 of=/tmp/qemu_efuse.bin
    ```
    xtensa-softmmu/qemu-system-xtensa -nographic \
        -machine esp32 \
-       -kernel esp32_rom.elf \
        -drive file=flash_image.bin,if=mtd,format=raw \
        -global driver=esp32.gpio,property=strap_mode,value=0x0f \
        -drive file=qemu_efuse.bin,if=none,format=raw,id=efuse \
@@ -179,3 +176,8 @@ dd if=/dev/zero bs=1 count=124 of=/tmp/qemu_efuse.bin
    ```
 
 Note: esptool can not reset the emulated chip using the RTS signal, because the state of RTS is not transmitted over TCP to Qemu. To reset the emulated chip, run `system_reset` command in Qemu console (started at step 1).
+
+
+### Specifying ROM ELF file
+
+If `-kernel` and `-bios` arguments are not given, ESP32 (rev. 0) ROM code will be loaded. This ROM code binary is included in the repository. To specify the ROM code ELF file to load, pass the filename with a `-bios <filename>` argument.
