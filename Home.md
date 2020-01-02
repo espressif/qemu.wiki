@@ -114,6 +114,13 @@ For example, to start networking in user mode (TCP/UDP only, emulated device is 
 -nic user,model=open_eth
 ```
 
+Some ESP project (specifically running TCP listeners) might need port forwarding to be set up:
+```
+-nic user,model=open_eth,id=lo0,hostfwd=tcp:127.0.0.1:PORT_HOST-:PORT_GUEST
+```
+
+E.g. asio-echo-server sets up a server on 2222 by default, so `hostfwd=tcp:127.0.0.1:2222-:2222` enables to `nc localhost 2222` from host machine.
+
 #### Bridge/tap networking
 
 *TODO: add instructions for running QEMU network in `tap` mode.*
@@ -145,6 +152,18 @@ The file must be created prior to starting qemu:
 dd if=/dev/zero bs=1 count=124 of=/tmp/qemu_efuse.bin
 ```
 124 bytes is the total size of ESP32 eFuse blocks.
+
+### Disabling the watchdogs
+
+By default, Timer Group watchdog timers are emulated, and TG0 WDT is enabled at reset. It is sometimes useful to disable these watchdog timers. This can be done by adding the following to the command line:
+
+```
+-global driver=timer.esp32.timg,property=wdt_disable,value=true
+```
+
+This disables emulation of TG watchdog timers. Even if the application configures them, they will not fire.
+
+RTC watchdog timer is not emulated yet, so doesn't need to be disabled.
 
 ### Using esptool.py and espefuse.py to interact with Qemu
 
