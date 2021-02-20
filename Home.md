@@ -100,9 +100,11 @@ xtensa-esp32-elf-gdb build/app-name.elf \
 
 ### Hardware crypto support
 
-In IDF 4.1, the following hardware crypto features are enabled by default: AES, SHA, RSA.
+Starting from IDF 4.1, the following hardware crypto features are enabled by default: AES, SHA, RSA.
 
-At the time of writing, only the SHA engine is implemented in QEMU. You can disable the hardware crypto features in menuconfig (under Component config, mbedTLS).
+At the time of writing, only the SHA and RSA engines are implemented in QEMU.
+
+You can disable the missing hardware crypto features in menuconfig (under Component config, mbedTLS).
 
 ### Enabling Ethernet support
 
