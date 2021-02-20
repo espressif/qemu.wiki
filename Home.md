@@ -18,10 +18,17 @@ GNU General Public License for more details.
 
 The rest of this page provides some ESP-specific instructions for running QEMU. Refer to the official documentation for general QEMU usage questions: https://www.qemu.org/documentation/.
 
+## Prerequisites
+
+Check QEMU documentation regarding build prerequisites.
+
+In addition, make sure that libgcrypt is installed (`libgcrypt-devel` on Ubuntu, `libgcrypt` on Arch, `libgcrypt` on macOS Homebrew).
+
 ## Configure
 
 ```bash
 ./configure --target-list=xtensa-softmmu \
+    --enable-libgcrypt \
     --enable-debug --enable-sanitizers \
     --disable-strip --disable-user \
     --disable-capstone --disable-vnc \
@@ -33,10 +40,10 @@ The rest of this page provides some ESP-specific instructions for running QEMU. 
 ## Build
 
 ```bash
-make -j8
+ninja -C build
 ```
 
-A program `xtensa-softmmu/qemu-system-xtensa` should be built.
+A program `build/qemu-system-xtensa` should be built.
 
 ## Build test app
 
@@ -68,7 +75,7 @@ Note: it is also possible to use `esptool.py` to "flash" the application into Qe
 ### Start QEMU without attaching GDB:
 
 ```bash
-xtensa-softmmu/qemu-system-xtensa -nographic \
+build/qemu-system-xtensa -nographic \
     -machine esp32 \
     -drive file=flash_image.bin,if=mtd,format=raw
 ```
@@ -76,7 +83,7 @@ xtensa-softmmu/qemu-system-xtensa -nographic \
 ### Start QEMU with GDB server, waiting for connection:
 
 ```bash
-xtensa-softmmu/qemu-system-xtensa -nographic -s -S \
+build/qemu-system-xtensa -nographic -s -S \
     -machine esp32 \
     -drive file=flash_image.bin,if=mtd,format=raw
 ```
@@ -169,7 +176,7 @@ RTC watchdog timer is not emulated yet, so doesn't need to be disabled.
 
 1. Start Qemu:
    ```
-   xtensa-softmmu/qemu-system-xtensa -nographic \
+   build/qemu-system-xtensa -nographic \
        -machine esp32 \
        -drive file=flash_image.bin,if=mtd,format=raw \
        -global driver=esp32.gpio,property=strap_mode,value=0x0f \
@@ -205,4 +212,4 @@ Note: esptool can not reset the emulated chip using the RTS signal, because the 
 
 ### Specifying ROM ELF file
 
-If `-kernel` and `-bios` arguments are not given, ESP32 (rev. 0) ROM code will be loaded. This ROM code binary is included in the repository. To specify the ROM code ELF file to load, pass the filename with a `-bios <filename>` argument.
+If `-kernel` and `-bios` arguments are not given, ESP32 (rev. 3) ROM code will be loaded. This ROM code binary is included in the repository. To specify the ROM code ELF file to load, pass the filename with a `-bios <filename>` argument.
