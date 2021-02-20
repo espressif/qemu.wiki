@@ -28,7 +28,7 @@ In addition, make sure that libgcrypt is installed (`libgcrypt-devel` on Ubuntu,
 
 ```bash
 ./configure --target-list=xtensa-softmmu \
-    --enable-libgcrypt \
+    --enable-gcrypt \
     --enable-debug --enable-sanitizers \
     --disable-strip --disable-user \
     --disable-capstone --disable-vnc \
