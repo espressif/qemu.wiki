@@ -264,7 +264,7 @@ Instructions to be added.
 
 ## Adding PSRAM
 
-QEMU "memory size" option can be used to enable PSRAM emulation. By default, no PSRAM is added to the machine. You can add 2MB or 4MB PSRAM using `-m 2MB` or `-m 4MB` command line options, respectively.
+QEMU "memory size" option can be used to enable PSRAM emulation. By default, no PSRAM is added to the machine. You can add 2MB or 4MB PSRAM using `-m 2M` or `-m 4M` command line options, respectively.
 
 Note that PSRAM MMU is not emulated yet, so things like bank switching (`himem` in IDF) do not work.
 
