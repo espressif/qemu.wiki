@@ -32,7 +32,7 @@ In addition, make sure that libgcrypt is installed (`libgcrypt-devel` on Ubuntu,
     --enable-debug --enable-sanitizers \
     --disable-strip --disable-user \
     --disable-capstone --disable-vnc \
-    --disable-sdl --disable-gtk \
+    --disable-sdl --disable-gtk
 ```
 
 (feel free to add more `--disable` options, to reduce the first compilation time)
