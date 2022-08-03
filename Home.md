@@ -147,7 +147,7 @@ Some ESP project (specifically running tcp listeners) might need port forwarding
 
 ### Bridge/tap networking
 
-* [Tap networking](../Tap-networking)
+* [Tap networking](Tap-networking)
 
 ## Specifying bootstrapping mode
 
