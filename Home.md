@@ -181,6 +181,30 @@ dd if=/dev/zero bs=1 count=124 of=/tmp/qemu_efuse.bin
 
 Specifying eFuse storage is mandatory to test out any platform security features like "Secure Boot" or "Flash Encryption".
 
+### Emulating ESP32 ECO3
+
+In order for the application to detect the emulated chip as ESP32 ECO3, the following virtual efuses must be set:
+
+* CHIP_VER_REV1
+* CHIP_VER_REV2
+
+Here is the corresponding efuse file (in hexadecimal, produced using `xxd -p`):
+```
+000000000000000000000000008000000000000000001000000000000000
+000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000000000
+00000000
+```
+To convert this (efuse.hex) back to binary, run `xxd -r -p efuse.hex qemu_efuse.bin`.
+
+Alternatively, these bits can be set using espefuse:
+
+```
+espefuse.py --port=socket://localhost:5555 burn_efuse CHIP_VER_REV1
+espefuse.py --port=socket://localhost:5555 burn_efuse CHIP_VER_REV2
+```
+
 ## Disabling the watchdogs
 
 By default, Timer Group watchdog timers are emulated, and TG0 WDT is enabled at reset. It is sometimes useful to disable these watchdog timers. This can be done by adding the following to the command line:
@@ -234,33 +258,21 @@ Note: esptool can not reset the emulated chip using the RTS signal, because the 
 
 If `-kernel` and `-bios` arguments are not given, ESP32 (rev. 3) ROM code will be loaded. This ROM code binary is included in the repository. To specify the ROM code ELF file to load, pass the filename with a `-bios <filename>` argument.
 
-## Emulating ESP32 ECO3
-
-In order for the application to detect the emulated chip as ESP32 ECO3, the following virtual efuses must be set:
-
-* CHIP_VER_REV1
-* CHIP_VER_REV2
-
-Here is the corresponding efuse file (in hexadecimal, produced using `xxd -p`):
-```
-000000000000000000000000008000000000000000001000000000000000
-000000000000000000000000000000000000000000000000000000000000
-000000000000000000000000000000000000000000000000000000000000
-000000000000000000000000000000000000000000000000000000000000
-00000000
-```
-To convert this (efuse.hex) back to binary, run `xxd -r -p efuse.hex qemu_efuse.bin`.
-
-Alternatively, these bits can be set using espefuse:
-
-```
-espefuse.py --port=socket://localhost:5555 burn_efuse CHIP_VER_REV1
-espefuse.py --port=socket://localhost:5555 burn_efuse CHIP_VER_REV2
-```
-
 ## Using flash encryption
 
-Instructions to be added.
+### Self encryption workflow
+
+- Enable `CONFIG_SECURE_FLASH_ENC_ENABLED` and build IDF application
+- Build the flash image as per the instructions from the [Build test app](#Build-test-app) section
+- Create `qemu_efuse.bin` as highlighted in the [Specifying eFuse storage](#Specifying-eFuse-storage) section
+- Execute `qemu-system-xtensa` using following command
+```bash
+build/qemu-system-xtensa -nographic -machine esp32 \
+    -drive file=/path/to/qemu_efuse.bin,if=none,format=raw,id=efuse   \
+    -global driver=nvram.esp32.efuse,property=drive,value=efuse       \
+    -drive file=/path/to/flash_image.bin,if=mtd,format=raw            \
+    -global driver=timer.esp32.timg,property=wdt_disable,value=true
+```
 
 ## Adding PSRAM
 
